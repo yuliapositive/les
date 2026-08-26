@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🌲 Выберись из леса</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b1a0e 0%, #1a2e1a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .game {
+            max-width: 650px;
+            width: 100%;
+            background: #1e2f1e;
+            border-radius: 32px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            border: 1px solid #3a5a3a;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #b8d9b0;
+            letter-spacing: 1px;
+        }
+        .header .title span {
+            color: #7dbd6a;
+        }
+        .header .subtitle {
+            color: #8aaa80;
+            font-size: 14px;
+            margin-top: 4px;
+            font-style: italic;
+        }
+        .header .goal {
+            color: #f1c40f;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 8px;
+            background: #142014;
+            padding: 6px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            border: 1px solid #2a4a2a;
+        }
+
+        .scene {
+            background: #142014;
+            border-radius: 20px;
+            padding: 24px 20px;
+            min-height: 240px;
+            border: 1px solid #2a4a2a;
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .scene .location {
+            color: #6a9a5a;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .scene .text {
+            color: #d4e8c0;
+            font-size: 18px;
+            line-height: 1.7;
+            margin-bottom: 6px;
+        }
+        .scene .description {
+            color: #9aba90;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 4px;
+        }
+        .scene .narrator {
+            color: #6a8a5a;
+            font-style: italic;
+            font-size: 14px;
+            border-top: 1px solid #2a3a2a;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        .choices {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .choice-btn {
+            background: #1a2e1a;
+            border: 2px solid #2a4a2a;
+            color: #c8e0b8;
+            padding: 14px 20px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+            touch-action: manipulation;
+        }
+        .choice-btn:hover {
+            background: #2a4a2a;
+            border-color: #4a8a4a;
+            transform: translateX(4px);
+        }
+        .choice-btn:active {
+            transform: scale(0.97);
+        }
+        .choice-btn .hint {
+            font-size: 12px;
+            color: #6a8a5a;
+            display: block;
+            margin-top: 2px;
+            font-weight: 400;
+        }
+
+        .ending {
+            text-align: center;
+            padding: 8px 0 4px;
+        }
+        .ending .badge {
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border: 2px solid;
+        }
+        .ending .badge.good {
+            background: #1a4a2a;
+            border-color: #6aaa4a;
+            color: #8ae06a;
+        }
+        .ending .badge.bad {
+            background: #4a2a2a;
+            border-color: #8a4a4a;
+            color: #e06a6a;
+        }
+        .ending .badge.secret {
+            background: #2a2a4a;
+            border-color: #6a6aaa;
+            color: #8a8ae0;
+        }
+        .ending .badge.hidden {
+            background: #3a2a4a;
+            border-color: #8a6aaa;
+            color: #d08ae0;
+        }
+        .ending .subtitle {
+            color: #8aaa80;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .controls button {
+            background: #2a5a2a;
+            border: 1px solid #4a8a4a;
+            color: #d4e8c0;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+        .controls button:hover {
+            background: #3a7a3a;
+            transform: scale(1.03);
+        }
+        .controls button:active {
+            transform: scale(0.95);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .game {
+                padding: 18px 16px;
+                border-radius: 24px;
+            }
+            .header .title {
+                font-size: 22px;
+            }
+            .scene {
+                padding: 18px 16px;
+                min-height: 200px;
+            }
+            .scene .text {
+                font-size: 16px;
+            }
+            .choice-btn {
+                font-size: 14px;
+                padding: 12px 16px;
+            }
+            .controls button {
+                font-size: 14px;
+                padding: 10px 24px;
+            }
+        }
+        @media (max-width: 380px) {
+            .game {
+                padding: 14px 12px;
+            }
+            .header .title {
+                font-size: 18px;
+            }
+            .scene .text {
+                font-size: 14px;
+            }
+            .choice-btn {
+                font-size: 13px;
+                padding: 10px 14px;
+            }
+            .controls button {
+                font-size: 13px;
+                padding: 8px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game" id="app">
+    <!-- ШАПКА -->
+    <div class="header">
+        <div class="title">🌲 Выберись <span>из леса</span></div>
+        <div class="subtitle">— Ты заблудился. Найди выход — или останься здесь навсегда —</div>
+        <div class="goal">🎯 Цель: найти выход из леса</div>
+    </div>
+
+    <!-- СЦЕНА -->
+    <div class="scene" id="scene">
+        <div class="location" id="location">🌿 Опушка</div>
+        <div class="text" id="text">Добро пожаловать в лес...</div>
+        <div class="description" id="description">Ты стоишь на пороге таинственного леса.</div>
+        <div class="narrator" id="narrator">— Голос из тени шепчет: «Иди, но будь осторожен»</div>
+    </div>
+
+    <!-- ВЫБОРЫ -->
+    <div class="choices" id="choices"></div>
+
+    <!-- КНОПКИ -->
+    <div class="controls">
+        <button id="restartBtn">🔄 Начать заново</button>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    //  КВЕСТ — «ВЫБЕРИСЬ ИЗ ЛЕСА»
+    // ============================================================
+
+    const STORY = {
+        start: {
+            id: 'start',
+            location: '🌿 Опушка леса',
+            text: 'Ты стоишь на пороге таинственного леса.',
+            description: 'Вокруг — древние деревья. Впереди — туманная тропа. Где-то в глубине слышен странный звук.',
+            narrator: '— Голос из тени шепчет: «Иди, но будь осторожен»',
+            choices: [
+                { text: '🚶 Идти по тропе', next: 'path', hint: 'Смело, но неизвестно, что ждёт' },
+                { text: '🌲 Свернуть в чащу', next: 'thicket', hint: 'Там темно и влажно' },
+                { text: '🔍 Осмотреться вокруг', next: 'search', hint: 'Внимание может спасти' },
+                { text: '🧘 Сесть и медитировать', next: 'meditate', hint: 'Мудрость приходит в тишине' },
+            ]
+        },
+
+        path: {
+            id: 'path',
+            location: '🛤️ Лесная тропа',
+            text: 'Ты идёшь по тропе, которая петляет между корней.',
+            description: 'Вдалеке виден старый мост через реку. Под ногами хрустит сухая листва.',
+            narrator: '— Сова кричит: «Ууу... за мостом ждёт выбор»',
+            choices: [
+                { text: '🌉 Перейти мост', next: 'bridge', hint: 'На том берегу — туман' },
+                { text: '⬇️ Спуститься к реке', next: 'river', hint: 'Вода кажется чистой' },
+                { text: '↩️ Вернуться на опушку', next: 'start', hint: 'Назад — к началу' },
+                { text: '🌿 Сойти с тропы в лес', next: 'forest_path', hint: 'Неизведанный путь' },
+            ]
+        },
+
+        bridge: {
+            id: 'bridge',
+            location: '🌉 Древний мост',
+            text: 'Ты выходишь на каменный мост. Внизу — тёмная вода.',
+            description: 'На середине моста стоит фигура в плаще. Она не двигается.',
+            narrator: '— Фигура говорит: «Чтобы пройти, ответь на загадку»',
+            choices: [
+                { text: '❓ Попробовать отгадать загадку', next: 'riddle', hint: 'Мудрость решает многое' },
+                { text: '⚔️ Проигнорировать и пройти', next: 'fight', hint: 'Сила — не всегда ответ' },
+                { text: '↩️ Повернуть назад', next: 'path', hint: 'Возможно, есть другой путь' },
+                { text: '💧 Прыгнуть в реку', next: 'ending_bad_3', hint: 'Безумный шаг...' },
+            ]
+        },
+
+        riddle: {
+            id: 'riddle',
+            location: '❓ Загадка',
+            text: 'Фигура произносит: «Что в лесу растёт, но корней не имеет?»',
+            description: 'Ты задумываешься. Вокруг тихо, только ветер шумит.',
+            narrator: '— Ты чувствуешь, что от ответа зависит многое',
+            choices: [
+                { text: '🍄 Гриб', next: 'ending_good_1', hint: 'Они растут без корней' },
+                { text: '🌿 Трава', next: 'ending_bad_1', hint: 'У травы есть корни' },
+                { text: '🌸 Цветок', next: 'ending_bad_1', hint: 'У цветка есть корни' },
+                { text: '🌊 Эхо', next: 'ending_secret_1', hint: 'Голос в лесу...' },
+            ]
+        },
+
+        river: {
+            id: 'river',
+            location: '🌊 Берег реки',
+            text: 'Ты спускаешься к реке. Вода чистая и холодная.',
+            description: 'На берегу стоит старая лодка. В ней лежит записка.',
+            narrator: '— Записка: «Плыви на другой берег, если хочешь узнать тайну»',
+            choices: [
+                { text: '🚣 Сесть в лодку', next: 'ending_bad_2', hint: 'Вода может быть опасна' },
+                { text: '📖 Прочитать записку внимательнее', next: 'note', hint: 'Там может быть что-то важное' },
+                { text: '↩️ Вернуться на тропу', next: 'path', hint: 'Вернуться к развилке' },
+                { text: '🏊 Нырнуть в реку', next: 'ending_secret_2', hint: 'Глубина хранит тайны' },
+            ]
+        },
+
+        note: {
+            id: 'note',
+            location: '📜 Записка',
+            text: 'Ты перечитываешь записку. На обороте — карта.',
+            description: 'Карта показывает тайный проход через лес.',
+            narrator: '— Ты чувствуешь, что это правильный путь',
+            choices: [
+                { text: '🗺️ Следовать по карте', next: 'ending_secret_3', hint: 'Тайный путь' },
+                { text: '↩️ Вернуться на тропу', next: 'path', hint: 'Может, не стоит рисковать' },
+                { text: '🔥 Сжечь карту', next: 'ending_bad_3', hint: 'Уничтожить тайну' },
+            ]
+        },
+
+        thicket: {
+            id: 'thicket',
+            location: '🌲 Глухая чаща',
+            text: 'Ты углубляешься в лес. Вокруг — мрак и тишина.',
+            description: 'Ты слышишь шаги за спиной. Кто-то следит за тобой.',
+            narrator: '— Шёпот: «Ты не должен был сюда приходить»',
+            choices: [
+                { text: '🏃 Бежать', next: 'run', hint: 'Иногда лучше спасаться' },
+                { text: '🔦 Остановиться и крикнуть', next: 'ending_good_2', hint: 'Смелость — это не глупость' },
+                { text: '🌿 Спрятаться за деревом', next: 'hide', hint: 'Наблюдение — сила' },
+                { text: '🔥 Развести костёр', next: 'ending_hidden_1', hint: 'Свет привлекает...' },
+            ]
+        },
+
+        run: {
+            id: 'run',
+            location: '🏃 Бегство',
+            text: 'Ты бежишь изо всех сил. Ветки хлещут по лицу.',
+            description: 'Ты выбегаешь к обрыву. Внизу — пропасть.',
+            narrator: '— Ты понимаешь, что загнан в угол',
+            choices: [
+                { text: '💀 Прыгнуть', next: 'ending_bad_2', hint: 'Судьба' },
+                { text: '🧎 Сдаться', next: 'ending_bad_1', hint: 'Иногда лучше принять' },
+                { text: '🌀 Попытаться обойти', next: 'ending_hidden_2', hint: 'Найти лазейку' },
+            ]
+        },
+
+        hide: {
+            id: 'hide',
+            location: '🌿 За деревом',
+            text: 'Ты прячешься за толстым дубом. Мимо проходят двое с факелами.',
+            description: 'Они ищут тебя! Сердце колотится.',
+            narrator: '— Ты слышишь: «Ищите его, он не должен уйти»',
+            choices: [
+                { text: '⏳ Переждать', next: 'ending_hidden_3', hint: 'Терпение — стратегия' },
+                { text: '🏃 Выбежать и бежать', next: 'run', hint: 'Риск' },
+                { text: '🗡️ Атаковать из засады', next: 'ending_good_3', hint: 'Неожиданность' },
+            ]
+        },
+
+        search: {
+            id: 'search',
+            location: '🔍 Осмотр',
+            text: 'Ты внимательно осматриваешься вокруг.',
+            description: 'Ты замечаешь старый дуб с вырезанным знаком. Под ним — люк.',
+            narrator: '— Ты чувствуешь, что это вход в подземелье',
+            choices: [
+                { text: '⬇️ Спуститься в подземелье', next: 'ending_secret_1', hint: 'Тайна ждёт' },
+                { text: '🚶 Идти по тропе', next: 'path', hint: 'Оставить тайну нераскрытой' },
+                { text: '🔮 Попытаться прочитать знак', next: 'ending_hidden_2', hint: 'Древняя магия' },
+            ]
+        },
+
+        meditate: {
+            id: 'meditate',
+            location: '🧘 Медитация',
+            text: 'Ты садишься на траву и закрываешь глаза.',
+            description: 'Ты слышишь голоса леса. Они говорят с тобой.',
+            narrator: '— Голос: «Ты ищешь ответы? Они внутри тебя»',
+            choices: [
+                { text: '🌅 Открыть глаза', next: 'ending_good_3', hint: 'Прозрение' },
+                { text: '🌀 Погрузиться глубже', next: 'ending_hidden_3', hint: 'Слияние с лесом' },
+                { text: '🔙 Вернуться в реальность', next: 'start', hint: 'Ещё не время' },
+            ]
+        },
+
+        forest_path: {
+            id: 'forest_path',
+            location: '🌿 Лесная чаща',
+            text: 'Ты сходишь с тропы в густой лес.',
+            description: 'Вокруг — вековые деревья, покрытые мхом. Ты слышишь пение птиц.',
+            narrator: '— Птица говорит: «Следуй за мной»',
+            choices: [
+                { text: '🐦 Следовать за птицей', next: 'ending_good_2', hint: 'Доверие' },
+                { text: '↩️ Вернуться на тропу', next: 'path', hint: 'Знакомый путь' },
+                { text: '🍄 Найти грибы', next: 'ending_hidden_1', hint: 'Лесные дары' },
+            ]
+        },
+
+        fight: {
+            id: 'fight',
+            location: '⚔️ Схватка',
+            text: 'Ты пытаешься пройти мимо фигуры. Она хватает тебя.',
+            description: 'Начинается борьба. Ты вырываешься и бежишь.',
+            narrator: '— Ты слышишь: «Ты сильный, но не мудрый»',
+            choices: [
+                { text: '🏃 Бежать в лес', next: 'thicket', hint: 'Спасаться' },
+                { text: '🤝 Попытаться договориться', next: 'ending_good_1', hint: 'Дипломатия' },
+                { text: '💥 Ударить в ответ', next: 'ending_bad_3', hint: 'Гнев ведёт к падению' },
+            ]
+        },
+
+        // ============================================================
+        //  КОНЦОВКИ
+        // ============================================================
+
+        ending_bad_1: {
+            id: 'ending_bad_1',
+            location: '💔 Тьма',
+            text: 'Тьма поглощает тебя. Ты слышишь смех вдалеке.',
+            description: 'Лес не простил твоей ошибки. Ты остался в нём навсегда.',
+            narrator: '— Голос: «В следующий раз будь мудрее»',
+            choices: [],
+            ending: { type: 'bad', label: '💀 Ты не выбрался', emoji: '🌑' }
+        },
+
+        ending_bad_2: {
+            id: 'ending_bad_2',
+            location: '💀 Пропасть',
+            text: 'Ты падаешь в пропасть. Ветер свистит в ушах.',
+            description: 'Ты думаешь о том, что мог бы выбрать другой путь.',
+            narrator: '— Последняя мысль: «Прощай, лес...»',
+            choices: [],
+            ending: { type: 'bad', label: '💀 Ты не выбрался', emoji: '🌑' }
+        },
+
+        ending_bad_3: {
+            id: 'ending_bad_3',
+            location: '🔥 Разрушение',
+            text: 'Твоя ярость уничтожает всё вокруг. Ты сжигаешь лес.',
+            description: 'Ты остаёшься один на пепелище. Ничего не вернуть.',
+            narrator: '— Голос: «Ты стал разрушителем»',
+            choices: [],
+            ending: { type: 'bad', label: '💀 Ты не выбрался', emoji: '🌑' }
+        },
+
+        ending_good_1: {
+            id: 'ending_good_1',
+            location: '🌟 Выход',
+            text: 'Ты правильно ответил на загадку. Лес открывает тебе путь.',
+            description: 'Ты выходишь к свету. Впереди — новая жизнь.',
+            narrator: '— Хранитель: «Ты выбрался! Мудрость — твой главный союзник»',
+            choices: [],
+            ending: { type: 'good', label: '🎉 Ты выбрался!', emoji: '🌅' }
+        },
+
+        ending_good_2: {
+            id: 'ending_good_2',
+            location: '🤝 Доверие',
+            text: 'Ты доверяешь лесу и его обитателям. Они выводят тебя к свободе.',
+            description: 'Ты выходишь на холмы. Солнце согревает твоё лицо.',
+            narrator: '— Лес шепчет: «Ты выбрался!»',
+            choices: [],
+            ending: { type: 'good', label: '🎉 Ты выбрался!', emoji: '🌅' }
+        },
+
+        ending_good_3: {
+            id: 'ending_good_3',
+            location: '🌀 Прозрение',
+            text: 'Ты понимаешь истинную природу леса. Это испытание духа.',
+            description: 'Ты проходишь испытание и выходишь на свободу.',
+            narrator: '— Голос: «Ты выбрался!»',
+            choices: [],
+            ending: { type: 'good', label: '🎉 Ты выбрался!', emoji: '🌅' }
+        },
+
+        ending_secret_1: {
+            id: 'ending_secret_1',
+            location: '🔮 Святилище',
+            text: 'Ты находишь древнее святилище. В центре — светящийся кристалл.',
+            description: 'Ты прикасаешься к нему и видишь все тайны леса. Но выход всё ещё впереди...',
+            narrator: '— Ты чувствуешь, что это только начало',
+            choices: [],
+            ending: { type: 'secret', label: '🔮 Тайна леса', emoji: '💎' }
+        },
+
+        ending_secret_2: {
+            id: 'ending_secret_2',
+            location: '🌊 Подводный мир',
+            text: 'Ты ныряешь в реку. Под водой — целый мир.',
+            description: 'Ты находишь древний город, скрытый в глубине. Но выбраться отсюда почти невозможно...',
+            narrator: '— Город: «Добро пожаловать домой»',
+            choices: [],
+            ending: { type: 'secret', label: '🔮 Подводный город', emoji: '🌊' }
+        },
+
+        ending_secret_3: {
+            id: 'ending_secret_3',
+            location: '🗺️ Сокровище',
+            text: 'Ты следуешь по карте. Тайный путь ведёт к сокровищу.',
+            description: 'Ты находишь сундук с древними знаниями. Возможно, это поможет тебе выбраться...',
+            narrator: '— Ты чувствуешь, что это только начало',
+            choices: [],
+            ending: { type: 'secret', label: '🔮 Древнее знание', emoji: '📜' }
+        },
+
+        ending_hidden_1: {
+            id: 'ending_hidden_1',
+            location: '🔥 Костёр',
+            text: 'Ты разводишь костёр. Огонь привлекает лесных духов.',
+            description: 'Духи танцуют вокруг костра. Они принимают тебя как своего.',
+            narrator: '— Дух: «Теперь ты часть этого леса»',
+            choices: [],
+            ending: { type: 'hidden', label: '👻 Дух леса', emoji: '🔥' }
+        },
+
+        ending_hidden_2: {
+            id: 'ending_hidden_2',
+            location: '🌀 Тайный проход',
+            text: 'Ты находишь лазейку. Лес сжимается вокруг тебя.',
+            description: 'Ты проходишь через узкий проход и выходишь к неизведанному.',
+            narrator: '— Ты чувствуешь: «Это начало нового пути»',
+            choices: [],
+            ending: { type: 'hidden', label: '👻 Новый путь', emoji: '🌀' }
+        },
+
+        ending_hidden_3: {
+            id: 'ending_hidden_3',
+            location: '🌿 Единство',
+            text: 'Ты становишься частью леса. Твоё тело превращается в дерево.',
+            description: 'Ты чувствуешь вековой покой. Ты — лес. Ты навсегда здесь.',
+            narrator: '— Лес: «Ты всегда был здесь»',
+            choices: [],
+            ending: { type: 'hidden', label: '👻 Единство', emoji: '🌳' }
+        },
+    };
+
+    // ============================================================
+    //  СОСТОЯНИЕ
+    // ============================================================
+    let state = {
+        currentNode: 'start',
+        step: 0,
+        history: [],
+    };
+
+    const sceneEl = document.getElementById('scene');
+    const locationEl = document.getElementById('location');
+    const textEl = document.getElementById('text');
+    const descEl = document.getElementById('description');
+    const narratorEl = document.getElementById('narrator');
+    const choicesEl = document.getElementById('choices');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // ============================================================
+    //  РЕНДЕР
+    // ============================================================
+    function render() {
+        const node = STORY[state.currentNode];
+        if (!node) {
+            state.currentNode = 'start';
+            return render();
+        }
+
+        const isEnding = node.ending !== undefined;
+
+        sceneEl.classList.remove('fade-in');
+        void sceneEl.offsetWidth;
+        sceneEl.classList.add('fade-in');
+
+        locationEl.textContent = node.location || '🌿';
+        textEl.textContent = node.text || '...';
+        descEl.textContent = node.description || '';
+        narratorEl.textContent = node.narrator || '';
+
+        choicesEl.innerHTML = '';
+        if (node.choices && node.choices.length > 0) {
+            node.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerHTML = `
+                    ${choice.text}
+                    ${choice.hint ? `<span class="hint">💡 ${choice.hint}</span>` : ''}
+                `;
+                btn.addEventListener('click', () => makeChoice(index));
+                if (index < 9) {
+                    btn.dataset.key = index + 1;
+                }
+                choicesEl.appendChild(btn);
+            });
+        } else if (isEnding) {
+            const endingDiv = document.createElement('div');
+            endingDiv.className = 'ending';
+            const badge = document.createElement('div');
+            const typeMap = {
+                good: 'good',
+                bad: 'bad',
+                secret: 'secret',
+                hidden: 'hidden'
+            };
+            badge.className = `badge ${typeMap[node.ending.type] || 'good'}`;
+            badge.textContent = `${node.ending.emoji} ${node.ending.label}`;
+            endingDiv.appendChild(badge);
+
+            const sub = document.createElement('div');
+            sub.className = 'subtitle';
+            const typeNames = {
+                good: '🌟 Ты выбрался из леса!',
+                bad: '💀 Ты остался в лесу...',
+                secret: '🔮 Ты открыл тайну леса',
+                hidden: '👻 Ты стал частью леса'
+            };
+            sub.textContent = typeNames[node.ending.type] || 'Концовка';
+            endingDiv.appendChild(sub);
+
+            choicesEl.appendChild(endingDiv);
+
+            const restartChoice = document.createElement('button');
+            restartChoice.className = 'choice-btn';
+            restartChoice.textContent = '🔄 Начать заново';
+            restartChoice.addEventListener('click', restartGame);
+            choicesEl.appendChild(restartChoice);
+        }
+
+        state.history.push(state.currentNode);
+    }
+
+    // ============================================================
+    //  ЛОГИКА
+    // ============================================================
+    function makeChoice(index) {
+        const node = STORY[state.currentNode];
+        if (!node || !node.choices || index >= node.choices.length) return;
+
+        const choice = node.choices[index];
+        state.currentNode = choice.next;
+        state.step++;
+
+        if (!STORY[state.currentNode]) {
+            state.currentNode = 'start';
+            state.step = 0;
+        }
+
+        render();
+        sceneEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function restartGame() {
+        state.currentNode = 'start';
+        state.step = 0;
+        state.history = [];
+        render();
+    }
+
+    // ============================================================
+    //  КЛАВИАТУРА
+    // ============================================================
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        if (key >= '1' && key <= '9') {
+            const index = parseInt(key) - 1;
+            const buttons = choicesEl.querySelectorAll('.choice-btn');
+            if (buttons[index]) {
+                buttons[index].click();
+            }
+        }
+        if (key === 'r' || key === 'R') restartGame();
+    });
+
+    // ============================================================
+    //  ПОДПИСКИ
+    // ============================================================
+    restartBtn.addEventListener('click', restartGame);
+
+    // ============================================================
+    //  СТАРТ
+    // ============================================================
+    render();
+
+    console.log('🌲 Выберись из леса');
+    console.log('📖 Управление: 1-9 — выбор, R — рестарт');
+</script>
+</body>
+</html>
